@@ -10,6 +10,7 @@
    8. Acrylic (frosted glass) menus, dialogs and bars
    9. Larger site name in the menu, without "powered by Mastodon"
    10. Square avatars and small corner radii (0.15rem)
+  11. More space after each article in the main feeds (1.5rem)
    ========================================================================== */
 
 /* 1. Maroon theme ------------------------------------------------------------
@@ -676,3 +677,16 @@
 :root .log-entry:first-child, :root .admin-account-bio__fields dd:first-of-type.verified, :root .report-notes__item:first-child { border-top-right-radius: var(--lein-radius); }
 :root .log-entry:last-child, :root .admin-account-bio__fields dd:last-of-type.verified, :root .report-notes__item:last-child { border-bottom-right-radius: var(--lein-radius); }
 :root .log-entry:last-child, :root .report-notes__item:last-child { border-bottom-left-radius: var(--lein-radius); }
+
+/* 11. Feed item spacing ------------------------------------------------------
+   Feed items in the main feeds (home, lists and columns) are articles with the
+   feed variant. Mastodon gives them only var(--space-2) of bottom padding, so
+   posts look cramped. Use 1.5rem instead; change --lein-feed-item-gap to
+   adjust it. Thread and single-post views are not affected. */
+:root {
+  --lein-feed-item-gap: 1.5rem;
+}
+
+:root article._comp_status__root._comp_status__variantFeed {
+  padding-bottom: var(--lein-feed-item-gap);
+}
