@@ -1,0 +1,678 @@
+/* ==========================================================================
+   social.lein.us custom CSS, written for Mastodon 5.0.0
+   1. Maroon accent theme (replaces the default indigo theme)
+   2. Text labels on navigation icons (sidebar, collapsed sidebar, mobile bar)
+   3. Text labels on post action buttons
+   4. Text labels on column header buttons (Menu, Back, settings)
+   5. New Post buttons as text, without the icon
+   6. Mobile: column header moved to the bottom, above the bottom bar
+   7. Annual report gradients
+   8. Acrylic (frosted glass) menus, dialogs and bars
+   9. Larger site name in the menu, without "powered by Mastodon"
+   10. Square avatars and small corner radii (0.15rem)
+   ========================================================================== */
+
+/* 1. Maroon theme ------------------------------------------------------------
+   5.0 derives every colour (page background, borders, highlights, buttons,
+   links) from a few --base-color-* tokens. These replace the default indigo
+   theme only; anyone who picks Cyan, Lime, Orange or Pink in Preferences >
+   Appearance still gets that theme. */
+
+/* Dark mode background: solid black for OLED screens, for the page and the
+   feed alike. Doubled :root so it also covers the Cyan, Lime, Orange and Pink
+   themes, which keep their own accent colours. */
+:root:root[data-color-scheme=dark],
+:root:root:not([data-color-scheme]) {
+  --base-color-bg: #000000;
+  --base-color-bg-desktop: #000000;
+}
+
+/* Dark mode accents: #ff6b6b text, #a20026 buttons with white text */
+:root:is([data-theme-color=indigo], :not([data-theme-color]))[data-color-scheme=dark],
+:root:is([data-theme-color=indigo], :not([data-theme-color])):not([data-color-scheme]) {
+  --base-color-fg-accent: #ff6b6b;
+  --base-color-bg-accent: #a20026;
+  --base-color-fg-on-accent: #ffffff;
+  --base-highlight-strength: 12%;
+  --color-border-brand-soft: #82001e;
+}
+
+/* Light mode: white with a faint pink desktop, #a20026 for text and buttons */
+:root:is([data-theme-color=indigo], :not([data-theme-color]))[data-color-scheme=light] {
+  --base-color-bg-desktop: #fcf6f7;
+  --base-color-fg-accent: #a20026;
+  --base-color-bg-accent: #a20026;
+  --base-color-fg-on-accent: #ffffff;
+}
+
+/* High-contrast setting: accents one step further from the background */
+:root:is([data-theme-color=indigo], :not([data-theme-color]))[data-color-scheme=dark][data-contrast=high],
+:root:is([data-theme-color=indigo], :not([data-theme-color])):not([data-color-scheme])[data-contrast=high] {
+  --base-color-fg-accent: #ff8f94;
+}
+
+:root:is([data-theme-color=indigo], :not([data-theme-color]))[data-color-scheme=light][data-contrast=high] {
+  --base-color-fg-accent: #82001e;
+  --base-color-bg-accent: #82001e;
+}
+
+/* 2. Navigation labels -------------------------------------------------------
+   The icon-only navigation (top row of the sidebar, collapsed sidebar, mobile
+   bottom bar) already contains each label as screen-reader-only text. Reveal
+   it under the icon, so labels follow the viewer's language automatically.
+   Rules below start with :root because Mastodon loads some component styles
+   after this custom CSS, and the extra specificity keeps these rules winning. */
+:root ._feat_navigation_panel_navigation_link__linkMini {
+  flex-direction: column;
+  gap: 2px;
+  padding-inline: 0;
+}
+
+/* Sidebar icon row: each item takes the width its label needs, so the row fits.
+   Mobile bottom bar: equal-width slots, so the icons are evenly spaced. */
+:root ._feat_navigation_panel_mini_nav__list,
+:root ._feat_navigation_panel_mobile_nav__list {
+  gap: 0;
+}
+
+:root ._feat_navigation_panel_mini_nav__list > li {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:root ._feat_navigation_panel_mobile_nav__list > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+:root ._feat_navigation_panel_navigation_link__linkMini > .sr-only,
+:root ._feat_navigation_panel_collapsed__root ._comp_button__iconOnly > .sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Mobile bottom bar has more room: labels grow with the screen width */
+:root ._feat_navigation_panel_mobile_nav__list ._feat_navigation_panel_navigation_link__linkMini > .sr-only {
+  font-size: clamp(0.66rem, 3vw, 0.8rem);
+}
+
+/* Collapsed sidebar: Expand and New Post buttons stack the label too */
+:root ._feat_navigation_panel_collapsed__root ._comp_button__iconOnly {
+  flex-direction: column;
+  gap: 2px;
+  width: auto;
+  height: auto;
+  padding: 6px 4px;
+  border-radius: var(--radius-3);
+}
+
+/* 3. Post action labels ------------------------------------------------------
+   Reply, Boost and Like keep their label in a hidden element right after the
+   button; Share, Save post and More keep it inside the button. A grid with a
+   32px icon row and a label row puts every label centred under its icon.
+   Equal columns keep all six on narrow phones; long labels ("Reply to
+   thread") wrap. */
+:root ._comp_status__actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: 32px auto;
+  align-items: start;
+  row-gap: 0;
+}
+
+/* Each button sits centred in its column, only as wide as its icon */
+:root ._comp_status__actions > button {
+  grid-row: 1;
+  justify-self: center;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  --inline-padding: 6px;
+}
+
+/* Reply, Boost and Like counts hang to the right of the icon, so the icon
+   itself (not icon plus number) is what lines up with the label */
+:root ._comp_status__actions > button:not(._comp_button__iconOnly) > ._comp_button__label {
+  position: absolute;
+  inset-inline-start: calc(100% - 4px);
+  top: 50%;
+  translate: 0 -50%;
+  padding-inline: 0;
+}
+
+/* Smaller counts on phones so "1.2K" doesn't reach the next icon */
+@media (max-width: 759.98px) {
+  :root ._comp_status__actions > button:not(._comp_button__iconOnly) > ._comp_button__label {
+    font-size: var(--fs-12);
+  }
+}
+
+:root ._comp_status__actions > span[hidden],
+:root ._comp_status__actions > button._comp_button__iconOnly > .sr-only {
+  display: block;
+  font-size: clamp(0.62rem, 2.9vw, 0.72rem);
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+/* Same dimming Mastodon gives the buttons, so all six labels match */
+:root ._comp_status__actions > span[hidden] {
+  grid-row: 2;
+  padding-inline: 2px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Share, Save post, More: icon in the 32px row, label directly below it */
+:root ._comp_status__actions > button._comp_button__iconOnly {
+  grid-row: 1 / span 2;
+  align-self: start;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  aspect-ratio: auto;
+  width: auto;
+  height: auto;
+  padding: 6px 2px 2px;
+}
+
+:root ._comp_status__actions > button._comp_button__iconOnly > .sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+}
+
+/* 4. Column header labels ----------------------------------------------------
+   Menu, Back and the settings buttons in each column's header. Long labels
+   ("Open notification settings") wrap so the column title keeps its room. */
+:root ._comp_column_header__root ._comp_button__iconOnly {
+  aspect-ratio: auto;
+  flex-direction: column;
+  gap: 1px;
+  width: auto;
+  height: auto;
+  padding: 2px 6px;
+}
+
+:root ._comp_column_header__root ._comp_button__iconOnly > .sr-only {
+  position: static;
+  width: auto;
+  max-width: 4.6rem;
+  height: auto;
+  margin: 0;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+  text-wrap: balance;
+  font-size: 0.66rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* Filled header buttons (the "New" button in Messages): on phones Mastodon
+   shows a "+" circle; show a text pill instead, with no icon */
+:root ._comp_column_header__root ._comp_button__iconOnly._comp_button__solid {
+  flex-direction: row;
+  height: 32px;
+  padding: 0 12px;
+}
+
+:root ._comp_column_header__root ._comp_button__iconOnly._comp_button__solid > svg {
+  display: none;
+}
+
+:root ._comp_column_header__root ._comp_button__iconOnly._comp_button__solid > .sr-only {
+  max-width: none;
+  white-space: nowrap;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  color: inherit;
+}
+
+/* 5. New Post buttons: text label always, no icon ----------------------------
+   Sidebar button, collapsed-sidebar button and the floating mobile button. */
+:root ._feat_navigation_panel_header__newPostButton > svg,
+:root ._feat_navigation_panel_collapsed__root ._comp_button__iconOnly._comp_button__accent > svg,
+:root ._feat_compose_trigger__buttonWrapper ._comp_button__iconOnly > svg {
+  display: none;
+}
+
+:root ._feat_compose_trigger__buttonWrapper ._comp_button__iconOnly {
+  aspect-ratio: auto;
+  padding-inline: var(--space-5);
+}
+
+:root ._feat_compose_trigger__buttonWrapper ._comp_button__iconOnly > .sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip-path: none;
+  overflow: visible;
+  white-space: nowrap;
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+
+/* 6. Mobile layout (under 760px): column header at the bottom ---------------
+   The header sits directly above the bottom bar and New Post floats above the
+   header. --mobile-bottom-nav-height is Mastodon's own spacing variable (page
+   padding, alerts, sticky profile buttons); redefining it as bar + header
+   keeps all of those clear of both. The header uses sticky rather than fixed
+   positioning because the main column is a CSS container, which would pin a
+   fixed header to the column instead of the screen. */
+@media (max-width: 759.98px) {
+  :root {
+    --lein-bar-height: 68px;
+    --mobile-bottom-nav-height: calc(var(--lein-bar-height) + var(--current-column-header-height, 52px));
+  }
+
+  :root ._feat_navigation_panel_mobile_nav__floatingCard {
+    height: calc(var(--lein-bar-height) + env(safe-area-inset-bottom));
+  }
+
+  :root .layout-single-column ._feat_navigation_panel_mobile_nav__list ._feat_navigation_panel_navigation_link__linkMini {
+    padding-block: 4px;
+  }
+
+  :root .layout-single-column ._comp_column_header__root {
+    order: 1;
+    margin-top: auto;
+    position: sticky;
+    top: auto;
+    bottom: calc(var(--lein-bar-height) + env(safe-area-inset-bottom));
+    z-index: 99;
+    border-top: var(--border-default);
+  }
+
+  :root .layout-single-column ._comp_column_header__root::after {
+    display: none;
+  }
+
+  :root .layout-single-column ._comp_column_header__root::before {
+    top: calc(-1 * var(--space-4));
+    bottom: auto;
+  }
+
+  :root ._feat_navigation_panel_mobile_nav__root ._feat_compose_trigger__buttonWrapper {
+    margin-bottom: var(--current-column-header-height, 52px);
+  }
+}
+
+/* 7. Annual report: hard-coded purple gradients, recoloured maroon ----------- */
+:root ._feat_annual_report_index__wrapper {
+  background:
+    radial-gradient(at 10% 27%, rgba(162, 0, 38, var(--gradient-strength)) 0, transparent 50%),
+    radial-gradient(at 91% 10%, rgba(255, 107, 107, var(--gradient-strength)) 0, transparent 25%),
+    radial-gradient(at 10% 91%, rgba(232, 52, 74, var(--gradient-strength)) 0, transparent 40%),
+    radial-gradient(at 75% 87%, rgba(130, 0, 30, var(--gradient-strength)) 0, transparent 20%),
+    radial-gradient(at 84% 60%, rgba(77, 0, 18, var(--gradient-strength)) 0, transparent 40%)
+    var(--color-bg-primary);
+}
+
+:root ._annual_report_announcement__wrapper {
+  background:
+    radial-gradient(at 40% 87%, #a2002699 0, transparent 50%),
+    radial-gradient(at 19% 10%, #82001e99 0, transparent 50%),
+    radial-gradient(at 90% 27%, #ff6b6b99 0, transparent 50%),
+    radial-gradient(at 16% 95%, #e8344a99 0, transparent 50%)
+    var(--color-bg-primary);
+}
+
+/* 8. Acrylic overlays ---------------------------------------------------------
+   Menus, pop-ups, dialogs, bottom sheets, the slide-out menu and the bars that
+   float over the timeline get a see-through background, with the content
+   behind blurred and its colours boosted (frosted "acrylic" glass).
+   Raise --lein-acrylic-alpha for less see-through, lower it for more.
+   High-contrast mode makes them a little more solid; the system's "reduce
+   transparency" setting makes them fully solid. Menus open in the browser's
+   top layer, so they still blur when opened from inside a glass header. */
+:root {
+  --lein-acrylic-alpha: 72%;
+  --lein-acrylic-filter: blur(20px) saturate(180%);
+  --lein-acrylic-dim-filter: blur(4px) saturate(120%);
+}
+
+:root[data-contrast=high] {
+  --lein-acrylic-alpha: 80%;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --lein-acrylic-alpha: 100%;
+    --lein-acrylic-filter: none;
+    --lein-acrylic-dim-filter: none;
+  }
+}
+
+:root :is(
+  ._comp_menu__card,
+  .dropdown-menu,
+  .hover-card,
+  .info-tooltip,
+  .search__popout,
+  .privacy-dropdown__dropdown,
+  .language-dropdown__dropdown,
+  ._comp_emoji_picker__modifiersMenu,
+  .column-select__menu,
+  ._comp_bottom_sheet__sheet,
+  ._comp_modal_shell_redesign__modal,
+  .actions-modal,
+  .compare-history-modal,
+  .report-dialog-modal,
+  .dialog-modal,
+  .dialog-modal__popout,
+  .modal-placeholder,
+  .interaction-modal,
+  ._feat_navigation_panel_mobile_nav__slideOut,
+  ._feat_navigation_panel_mobile_nav__floatingCard
+) {
+  background: color-mix(in srgb, var(--color-bg-primary) var(--lein-acrylic-alpha), transparent);
+  -webkit-backdrop-filter: var(--lein-acrylic-filter);
+  backdrop-filter: var(--lein-acrylic-filter);
+}
+
+/* Column headers float over the timeline. The glass goes on the outer header;
+   the inner panel and its bottom shadow strip are made see-through. */
+:root ._comp_column_header__root,
+:root .layout-single-column ._comp_column_header__root {
+  background: color-mix(in srgb, var(--color-bg-primary) var(--lein-acrylic-alpha), transparent);
+  -webkit-backdrop-filter: var(--lein-acrylic-filter);
+  backdrop-filter: var(--lein-acrylic-filter);
+}
+
+:root ._comp_column_header__layout,
+:root ._comp_column_header__root::after {
+  background: transparent;
+}
+
+@media (min-width: 760.02px) {
+  :root ._comp_column_header__root {
+    border-start-start-radius: var(--radius-6);
+    border-start-end-radius: var(--radius-6);
+  }
+}
+
+/* Inner panels that would otherwise paint a solid fill over the glass */
+:root :is(.emoji-mart-search, .emoji-mart-scroll, .emoji-mart-bar, .emoji-mart-category-label span) {
+  background: transparent;
+}
+
+/* Dimmed layer behind dialogs: a light blur of the page */
+:root :is(.modal-root__overlay, ._feat_compose_trigger__modalBackground),
+:root ._comp_bottom_sheet__dialog::backdrop {
+  -webkit-backdrop-filter: var(--lein-acrylic-dim-filter);
+  backdrop-filter: var(--lein-acrylic-dim-filter);
+}
+
+/* 9. Site name in the menu ----------------------------------------------------
+   Hides the "powered by Mastodon" line under the name so "Lein Social" can be
+   larger. Applies to the desktop sidebar and the phone slide-out menu. */
+:root ._feat_navigation_panel_header__lockupPoweredBy {
+  display: none;
+}
+
+:root ._feat_navigation_panel_header__lockupName {
+  font-size: var(--fs-26);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* 10. Square corners ----------------------------------------------------------
+   Avatars are squares and corners everywhere are much tighter. Change
+   --lein-radius to adjust them all at once (0 gives sharp corners). Small
+   round things stay round: unread dots, radio buttons, switches, slider
+   handles and loading spinners. */
+:root {
+  --lein-radius: 0.15rem;
+  --radius-2: var(--lein-radius);
+  --radius-3: var(--lein-radius);
+  --radius-4: var(--lein-radius);
+  --radius-5: var(--lein-radius);
+  --radius-6: var(--lein-radius);
+  --avatar-border-radius: var(--lein-radius);
+}
+
+/* Avatars that Mastodon draws as circles directly */
+:root :is(
+  ._feat_custom_homepage__block .account,
+  .inline-account .account__avatar,
+  .name-tag .avatar,
+  ._feat_annual_report_index__archetypeAvatar,
+  ._feat_compose__replyAvatar,
+  ._comp_autosuggest__itemIcon
+) {
+  --avatar-border-radius: var(--lein-radius);
+  border-radius: var(--lein-radius);
+}
+
+/* Fixed corner sizes inside Mastodon's own CSS, generated from Mastodon
+   5.0.0's stylesheets: buttons, inputs, cards, menus, media, tags, admin.
+   Each keeps its original selector, so places Mastodon squares off on
+   purpose stay square. */
+:root ._comp_button__base,
+:root a._comp_button__base:focus,
+:root ._comp_form_fields_text_input__input,
+:root ._comp_form_fields_combobox__listBoxWrapper,
+:root ._comp_form_fields_combobox__menuItem,
+:root ._comp_emoji_picker__modifiersMenu,
+:root ._comp_form_fields_select__select,
+:root ._comp_card__titleImage,
+:root ._comp_card__titleImage>a,
+:root ._feat_annual_report_index__wrapper,
+:root ._feat_custom_homepage__block .account,
+:root ._feat_custom_homepage__placeholder .skeleton,
+:root ._comp_callout__wrapper,
+:root ._comp_callout__icon,
+:root ._collections_detail__select,
+:root ._collections_components_collection_lockup__avatarSensitiveBadge,
+:root ._collections_components_collection_preview_card__wrapper,
+:root ._comp_skip_links_skip_links__list,
+:root ._comp_skip_links_skip_links__listItem,
+:root ._comp_skip_links_skip_links__hotkeyHint,
+:root ._comp_status_attachments__galleryWrapper .media-gallery__label,
+:root ._feat_compose__replyAvatar,
+:root ._comp_autosuggest__itemIcon,
+:root ._comp_account_header__buttonsDesktop .icon-button,
+:root ._comp_account_header__buttonsMobile .icon-button,
+:root ._comp_account_header__bannerBase,
+:root ._comp_mini_card__card,
+:root ._feat_account_timeline__filterOverlay,
+:root ._account_timeline_modals__noteInput,
+:root ._comp_tags__tag,
+:root a:focus,
+:root .directory__tag>a,
+:root .directory__tag>div,
+:root .form-section,
+:root .simple_form .input.static .label_input__wrapper,
+:root .simple_form input[type=text],
+:root .simple_form input[type=number],
+:root .simple_form input[type=email],
+:root .simple_form input[type=password],
+:root .simple_form input[type=url],
+:root .simple_form input[type=datetime-local],
+:root .simple_form textarea,
+:root .simple_form .btn,
+:root .simple_form select,
+:root .oauth-prompt .permissions-list,
+:root .input-copy,
+:root .app-form__avatar-input,
+:root .app-form__header-input,
+:root .app-form__avatar-input img,
+:root .app-form__header-input img,
+:root .card>a,
+:root .card__bar .avatar img,
+:root .pagination .current,
+:root .nothing-here,
+:root .nothing-here--under-tabs,
+:root .information-badge,
+:root .simple_form .overridden,
+:root .simple_form .recommended,
+:root .simple_form .not_recommended,
+:root .button,
+:root .button:focus,
+:root .icon-button,
+:root .icon-button.overlayed,
+:root .dropdown-button,
+:root .status__quote,
+:root .status__quote-author-button,
+:root .account__avatar__counter,
+:root .account__relationship .icon-button,
+:root .explore-suggestions-card .icon-button,
+:root .zoomable-image__preview,
+:root .dropdown-menu,
+:root .dropdown-menu__item a,
+:root .dropdown-menu__item button,
+:root .column>.scrollable,
+:root .column>.scrollable.about,
+:root .column>.scrollable.privacy-policy,
+:root .icon-with-badge__badge,
+:root .copy-paste-text,
+:root .drawer__pager,
+:root .follow_requests-unlocked_explanation,
+:root .column-link,
+:root .column-link__badge,
+:root .status-card,
+:root .status-card.bottomless,
+:root .status-card__actions>div,
+:root .spoiler-button__overlay__label,
+:root .column-settings__hashtags .column-select__control,
+:root .column-settings__hashtags .column-select__menu,
+:root .column-settings__hashtags .column-select__option,
+:root .upload-area__background,
+:root .upload-area__content,
+:root .privacy-dropdown__dropdown,
+:root .language-dropdown__dropdown,
+:root .privacy-dropdown__option,
+:root .language-dropdown__dropdown__results__item,
+:root .search__popout,
+:root .search__popout__menu__item,
+:root .media-modal__nav .icon,
+:root .modal-placeholder,
+:root .safety-action-modal__top,
+:root .safety-action-modal__bottom,
+:root .safety-action-modal__header__icon,
+:root .dialog-modal,
+:root .dialog-modal__content__preview img,
+:root .dialog-modal__content__preview .gifv video,
+:root .dialog-modal__popout,
+:root .report-dialog-modal__textarea,
+:root .actions-modal,
+:root .media-gallery__actions__pill,
+:root .media-gallery__label,
+:root .attachment-list,
+:root .media-gallery,
+:root .audio-player,
+:root .video-player,
+:root .video-player__volume__current,
+:root .video-player__seek__buffer,
+:root .scrollable .account-card__header img,
+:root .picture-in-picture__footer,
+:root .picture-in-picture__header,
+:root .picture-in-picture-placeholder,
+:root .story__details__shared__pill,
+:root .story__thumbnail img,
+:root .story__thumbnail__preview,
+:root .server-banner__hero,
+:root .interaction-modal,
+:root .interaction-modal__login__input,
+:root .prose code,
+:root .about__header__hero,
+:root .about__meta,
+:root .about__section__title,
+:root .about__section.active .about__section__title,
+:root .about__domain-blocks,
+:root .notification-bar,
+:root .notification-bar__action,
+:root .notification-request__actions .icon-button,
+:root .more-from-author,
+:root .notification-group__main__status,
+:root .hover-card,
+:root .poll__chart,
+:root .poll__option input[type=text],
+:root .rules-languages select,
+:root .table .avatar-column .avatar,
+:root .table.batch-table>thead>tr>th:first-child,
+:root .table.batch-table>thead>tr>th:last-child,
+:root .table-icon-link.table-icon-link--danger,
+:root .batch-table__toolbar,
+:root .batch-table__select-all button,
+:root .batch-table__row:last-child,
+:root .admin-wrapper .content__heading__tabs a,
+:root .admin-wrapper .callout,
+:root .admin-wrapper .callout .icon,
+:root .strike-entry,
+:root .speech-bubble__bubble,
+:root .report-card,
+:root .admin-account-bio__fields,
+:root .admin-account-bio__content,
+:root .applications-list__item,
+:root .filters-list__item,
+:root .announcements-list,
+:root .filters-list,
+:root .sparkline,
+:root .skeleton,
+:root .report-reason-selector,
+:root .account-card,
+:root .account-card__warning-badge,
+:root .account-card__header,
+:root .account-card__title__avatar img,
+:root .account-card__title__avatar .account__avatar,
+:root .navigation-skip-link,
+:root .strike-card,
+:root .strike-card__statuses-list,
+:root .history__entry .status,
+:root .status__card,
+:root .status__card>details summary,
+:root .status__card .preview-card .hide-button,
+:root .admin__terms-of-service__container,
+:root .empty-state,
+:root .status-badge,
+:root .dashboard__counters>div>div,
+:root .dashboard__counters>div>a,
+:root .dashboard__quick-access,
+:root .status__content__text code,
+:root .e-content code,
+:root .status__content__text pre,
+:root .e-content pre { border-radius: var(--lein-radius); }
+:root .app-form__avatar-input.invalid:before, :root .app-form__header-input.invalid:before, :root .video-player__volume:before, :root .video-player__seek:before, :root .notification__filter-bar button.active:before, :root .notification__filter-bar a.active:before, :root .account__section-headline button.active:before, :root .account__section-headline a.active:before, :root .history>li:before { border-radius: var(--lein-radius); }
+@media screen and (max-width:630px) {
+  :root .interaction-modal { border-radius: var(--lein-radius); }
+}
+@media screen and (min-width:1175px) {
+  :root .privacy-policy,
+  :root .about { border-radius: var(--lein-radius); }
+}
+
+/* Corners Mastodon rounds one at a time (link preview images, admin lists) */
+@media screen and (min-width:631px) {
+  :root ._account_timeline_modals__joinShell>.safety-action-modal__top { border-bottom-right-radius: var(--lein-radius); }
+}
+@media screen and (min-width:631px) {
+  :root ._account_timeline_modals__joinShell>.safety-action-modal__top { border-bottom-left-radius: var(--lein-radius); }
+}
+:root .status-card__image, :root .status-card__image-image, :root .status-card__image-preview { border-start-start-radius: var(--lein-radius); }
+:root .status-card__image, :root .status-card__image-image, :root .status-card__image-preview { border-end-start-radius: var(--lein-radius); }
+:root .status-card.expanded .status-card__image, :root .status-card.expanded .status-card__image-image, :root .status-card.expanded .status-card__image-preview { border-start-end-radius: var(--lein-radius); }
+:root .log-entry:first-child, :root .report-notes__item:first-child { border-top-left-radius: var(--lein-radius); }
+:root .log-entry:first-child, :root .admin-account-bio__fields dd:first-of-type.verified, :root .report-notes__item:first-child { border-top-right-radius: var(--lein-radius); }
+:root .log-entry:last-child, :root .admin-account-bio__fields dd:last-of-type.verified, :root .report-notes__item:last-child { border-bottom-right-radius: var(--lein-radius); }
+:root .log-entry:last-child, :root .report-notes__item:last-child { border-bottom-left-radius: var(--lein-radius); }
