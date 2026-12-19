@@ -2,7 +2,7 @@
    social.lein.us custom CSS, written for Mastodon 5.0.0
    1. Maroon accent theme (replaces the default indigo theme)
    2. Text labels on navigation icons (sidebar, collapsed sidebar, mobile bar)
-   3. Text labels on post action buttons
+   3. Text labels on post action buttons (shortened: Reply, Save)
    4. Text labels on column header buttons (Menu, Back, settings)
    5. New Post buttons as text, without the icon
    6. Mobile: column header moved to the bottom, above the bottom bar
@@ -199,6 +199,30 @@
   clip-path: none;
   overflow: visible;
   white-space: normal;
+}
+
+/* Shorter toolbar labels: "Reply" instead of "Reply to thread", and "Save"
+   instead of "Save post". The saved state keeps "Remove from Saved".
+   The original text is still in the page for screen readers; the label is
+   replaced only for display, with zero font size on the old text and the new
+   text in a ::before pseudo-element at the normal label size. */
+:root ._comp_status__actions > button:first-child + span[hidden],
+:root ._comp_status__actions > button._comp_button__iconOnly[aria-pressed=false] > .sr-only {
+  font-size: 0;
+}
+
+:root ._comp_status__actions > button:first-child + span[hidden]::before,
+:root ._comp_status__actions > button._comp_button__iconOnly[aria-pressed=false] > .sr-only::before {
+  font-size: clamp(0.62rem, 2.9vw, 0.72rem);
+  line-height: 1.1;
+}
+
+:root ._comp_status__actions > button:first-child + span[hidden]::before {
+  content: "Reply";
+}
+
+:root ._comp_status__actions > button._comp_button__iconOnly[aria-pressed=false] > .sr-only::before {
+  content: "Save";
 }
 
 /* 4. Column header labels ----------------------------------------------------
